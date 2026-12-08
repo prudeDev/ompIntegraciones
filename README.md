@@ -145,6 +145,29 @@ Errores de validación (`400`):
 
 ---
 
+### Módulos
+
+Todas las rutas cuelgan de `/api/v1/submissions/integraciones` y requieren rol de administrador de la editorial.
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/envios?service=&status=&count=&offset=` | Lista de envíos a los servicios |
+| GET | `/envios/{envioId}` | Un envío con su bitácora |
+| GET | `/crossref/books/{submissionId}/xml` | XML de depósito (Crossref 5.5.0) sin enviarlo; `?format=json` agrega advertencias |
+| POST | `/crossref/books/{submissionId}/deposit` | Deposita el libro y sus capítulos (202) |
+| GET | `/crossref/books/{submissionId}/status` | Resultado del último depósito; `?log=1` agrega bitácora |
+| GET | `/crossref/citedby?doi=&fresh=1` | Obras que citan el DOI (caché 24 h) |
+| POST | `/orcid/authors/{authorId}/request` | Envía al autor el enlace de autorización ORCID; `{"send": false}` solo devuelve el enlace |
+| GET | `/orcid/authors/{authorId}/status` | Estado de la autorización ORCID |
+| POST | `/similarity/books/{submissionId}/check` | Envía el PDF a iThenticate (opcional `submissionFileId`, `chapterId`) |
+| GET | `/similarity/books/{submissionId}/report` | Porcentaje de similitud; `?viewer=1` agrega enlace al reporte |
+
+Página pública: `/index.php/<editorial>/integraciones/orcidCallback` (regreso de ORCID).
+
+Tarea programada (`scheduledTasks.xml`, cada hora vía Acron o cron): sigue los depósitos de Crossref y los reportes de Similarity Check pendientes.
+
+Propiedades nuevas en el esquema: autor `rorId`, `creditRoles`, `orcidAuthenticated`; publicación `funders`, `crossmarkUpdates`.
+
 ## Estructura
 
 ```

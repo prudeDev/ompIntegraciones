@@ -36,8 +36,45 @@ class IntegracionesPlugin extends GenericPlugin {
 			// request context is known, so getEnabled() is checked inside the
 			// callback. See APIHandler::setupEndpoints().
 			HookRegistry::register('APIHandler::endpoints', array($this, 'addEndpoints'));
+			HookRegistry::register('LoadHandler', array($this, 'loadPageHandler'));
+			HookRegistry::register('AcronPlugin::parseCronTab', array($this, 'addScheduledTasks'));
+			$this->import('classes.IntegracionesSchema');
+			IntegracionesSchema::register();
 		}
 		return $success;
+	}
+
+	/**
+	 * Hook callback for 'LoadHandler': the public page ORCID sends the author
+	 * back to (/integraciones/orcidCallback).
+	 *
+	 * $args = array(&$page, &$op, &$sourceFile)
+	 */
+	public function loadPageHandler($hookName, $args) {
+		$page = $args[0];
+		$op = $args[1];
+		if ($page !== 'integraciones' || $op !== 'orcidCallback') {
+			return false;
+		}
+		$context = Application::get()->getRequest()->getContext();
+		if (!$context || !$this->getEnabled($context->getId())) {
+			return false;
+		}
+		$this->import('pages.IntegracionesHandler');
+		IntegracionesHandler::$plugin = $this;
+		define('HANDLER_CLASS', 'IntegracionesHandler');
+		return true;
+	}
+
+	/**
+	 * Hook callback for 'AcronPlugin::parseCronTab'.
+	 *
+	 * $args = array(&$taskFilesPath)
+	 */
+	public function addScheduledTasks($hookName, $args) {
+		$taskFilesPath =& $args[0];
+		$taskFilesPath[] = $this->getPluginPath() . DIRECTORY_SEPARATOR . 'scheduledTasks.xml';
+		return false;
 	}
 
 	/**
@@ -80,12 +117,35 @@ class IntegracionesPlugin extends GenericPlugin {
 		$base = $handler->getEndpointPattern() . '/integraciones';
 		$service = '{service:' . self::SERVICES . '}';
 
+		$books = '/books/{submissionId:\d+}';
+
 		$this->import('api.v1.IntegracionesConfigController');
 		$config = new IntegracionesConfigController($this);
-
 		$this->route($endpoints, 'GET', $base, $config, 'integracionesStatus', $roles);
 		$this->route($endpoints, 'GET', $base . '/' . $service . '/config', $config, 'integracionesGetConfig', $roles);
 		$this->route($endpoints, 'PUT', $base . '/' . $service . '/config', $config, 'integracionesEditConfig', $roles);
+
+		$this->import('api.v1.IntegracionesEnviosController');
+		$envios = new IntegracionesEnviosController($this);
+		$this->route($endpoints, 'GET', $base . '/envios', $envios, 'integracionesEnvios', $roles);
+		$this->route($endpoints, 'GET', $base . '/envios/{envioId:\d+}', $envios, 'integracionesEnvio', $roles);
+
+		$this->import('api.v1.IntegracionesCrossrefController');
+		$crossref = new IntegracionesCrossrefController($this);
+		$this->route($endpoints, 'GET', $base . '/crossref' . $books . '/xml', $crossref, 'integracionesCrossrefXml', $roles);
+		$this->route($endpoints, 'POST', $base . '/crossref' . $books . '/deposit', $crossref, 'integracionesCrossrefDeposit', $roles);
+		$this->route($endpoints, 'GET', $base . '/crossref' . $books . '/status', $crossref, 'integracionesCrossrefStatus', $roles);
+		$this->route($endpoints, 'GET', $base . '/crossref/citedby', $crossref, 'integracionesCrossrefCitedBy', $roles);
+
+		$this->import('api.v1.IntegracionesOrcidController');
+		$orcid = new IntegracionesOrcidController($this);
+		$this->route($endpoints, 'POST', $base . '/orcid/authors/{authorId:\d+}/request', $orcid, 'integracionesOrcidRequest', $roles);
+		$this->route($endpoints, 'GET', $base . '/orcid/authors/{authorId:\d+}/status', $orcid, 'integracionesOrcidStatus', $roles);
+
+		$this->import('api.v1.IntegracionesSimilarityController');
+		$similarity = new IntegracionesSimilarityController($this);
+		$this->route($endpoints, 'POST', $base . '/similarity' . $books . '/check', $similarity, 'integracionesSimilarityCheck', $roles);
+		$this->route($endpoints, 'GET', $base . '/similarity' . $books . '/report', $similarity, 'integracionesSimilarityReport', $roles);
 
 		return false;
 	}

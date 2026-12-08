@@ -49,3 +49,60 @@ msgstr "Invalid value."
 
 msgid "plugins.generic.integraciones.secrets.unavailable"
 msgstr "Credentials could not be saved: api_key_secret is missing in config.inc.php."
+
+msgid "plugins.generic.integraciones.service.notConfigured"
+msgstr "The {$service} service is not configured for this press."
+
+msgid "plugins.generic.integraciones.service.unreachable"
+msgstr "Could not connect to the {$service} service."
+
+msgid "plugins.generic.integraciones.crossref.noBookDoi"
+msgstr "The book has no DOI. Crossref needs the book's DOI to register its chapters."
+
+msgid "plugins.generic.integraciones.crossref.credentials"
+msgstr "Crossref rejected the username or password."
+
+msgid "plugins.generic.integraciones.crossref.depositFailed"
+msgstr "Crossref did not accept the deposit."
+
+msgid "plugins.generic.integraciones.crossref.citedbyFailed"
+msgstr "Crossref did not return the citations."
+
+msgid "plugins.generic.integraciones.orcid.noEmail"
+msgstr "The author has no valid email address."
+
+msgid "plugins.generic.integraciones.orcid.mailFailed"
+msgstr "The email to the author could not be sent."
+
+msgid "plugins.generic.integraciones.orcid.email.subject"
+msgstr "Confirm your ORCID for “{$bookTitle}”"
+
+msgid "plugins.generic.integraciones.orcid.email.body"
+msgstr "<p>Dear {$authorName},</p><p>{$pressName} invites you to confirm your ORCID iD for “{$bookTitle}”, so it is shown as verified in the publication and in Crossref.</p><p><a href=\"{$authorizeUrl}\">Sign in to ORCID and authorize</a></p><p>If you do not have an ORCID account, you can create one in the same step.</p><p>{$pressName}</p>"
+
+msgid "plugins.generic.integraciones.orcid.page.title"
+msgstr "ORCID authorization"
+
+msgid "plugins.generic.integraciones.orcid.page.accepted"
+msgstr "Thank you. Your ORCID iD is confirmed and linked to the publication."
+
+msgid "plugins.generic.integraciones.orcid.page.rejected"
+msgstr "Authorization was not granted. If this was a mistake, you can use the link in the email again."
+
+msgid "plugins.generic.integraciones.orcid.page.error"
+msgstr "The authorization could not be completed. The link may have expired; ask the press for a new one."
+
+msgid "plugins.generic.integraciones.similarity.failed"
+msgstr "Similarity Check did not accept the request."
+
+msgid "plugins.generic.integraciones.similarity.credentials"
+msgstr "iThenticate rejected the API key."
+
+msgid "plugins.generic.integraciones.similarity.noPdf"
+msgstr "No PDF of the book was found to check."
+
+msgid "plugins.generic.integraciones.similarity.tooLarge"
+msgstr "The PDF is larger than the 100 MB iThenticate accepts."
+
+msgid "plugins.generic.integraciones.task.name"
+msgstr "Integraciones: follow deposits and reports"
