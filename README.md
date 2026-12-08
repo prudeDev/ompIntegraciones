@@ -164,7 +164,7 @@ Todas las rutas cuelgan de `/api/v1/submissions/integraciones` y requieren rol d
 
 Página pública: `/index.php/<editorial>/integraciones/orcidCallback` (regreso de ORCID).
 
-Tarea programada (`scheduledTasks.xml`, cada hora vía Acron o cron): sigue los depósitos de Crossref y los reportes de Similarity Check pendientes.
+Tarea programada (`scheduledTasks.xml`, cada hora vía Acron o cron): sigue los depósitos de Crossref y los reportes de Similarity Check pendientes, y actualiza el caché de Cited-by de los libros con depósito aceptado (cada libro como máximo una vez al día, hasta 50 consultas por ejecución). Así el tema público muestra las citas sin que el backoffice las pida.
 
 Propiedades nuevas en el esquema: autor `rorId`, `creditRoles`, `orcidAuthenticated`; publicación `funders`, `crossmarkUpdates`.
 

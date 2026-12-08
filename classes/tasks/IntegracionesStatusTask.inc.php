@@ -11,7 +11,8 @@
  * @ingroup plugins_generic_integraciones
  *
  * @brief Scheduled task: follow the Crossref deposits and Similarity Check
- *        reports still waiting for the service. Run by the Acron plugin or
+ *        reports still waiting for the service, and refresh the Cited-by
+ *        cache of the deposited books. Run by the Acron plugin or
  *        by cron with tools/runScheduledTasks.php.
  */
 
@@ -22,6 +23,9 @@ import('plugins.generic.integraciones.classes.crossref.IntegracionesCrossrefServ
 import('plugins.generic.integraciones.classes.similarity.IntegracionesSimilarityService');
 
 class IntegracionesStatusTask extends ScheduledTask {
+
+	/** Most Cited-by lists asked to Crossref in one run. */
+	const MAX_CITEDBY = 50;
 
 	/**
 	 * @copydoc ScheduledTask::getName()
@@ -57,6 +61,44 @@ class IntegracionesStatusTask extends ScheduledTask {
 			}
 		}
 		$this->addExecutionLogEntry('Integraciones: ' . $done . ' envios updated.', SCHEDULED_TASK_MESSAGE_TYPE_NOTICE);
+
+		$cited = $this->refreshCitedBy($plugin);
+		$this->addExecutionLogEntry('Integraciones: ' . $cited . ' Cited-by lists refreshed.', SCHEDULED_TASK_MESSAGE_TYPE_NOTICE);
 		return true;
+	}
+
+	/**
+	 * Refresh the Cited-by cache of the books with an accepted deposit, so
+	 * the public theme shows it without the backoffice asking. citedBy()
+	 * keeps a cache younger than CITEDBY_TTL, so each book is asked to
+	 * Crossref at most once a day; at most MAX_CITEDBY calls per run.
+	 *
+	 * @return int lists asked to Crossref
+	 */
+	protected function refreshCitedBy($plugin) {
+		$submissionDao = DAORegistry::getDAO('SubmissionDAO');
+		$services = array();
+		$asked = 0;
+		foreach (IntegracionesEnvioDAO::acceptedObjects('crossref', ASSOC_TYPE_SUBMISSION) as list($contextId, $submissionId)) {
+			if ($asked >= self::MAX_CITEDBY) break;
+			if (!isset($services[$contextId])) {
+				$service = new IntegracionesCrossrefService($plugin, $contextId);
+				$services[$contextId] = $plugin->getEnabled($contextId) && $service->isConfigured() ? $service : false;
+			}
+			if (!$services[$contextId]) continue;
+
+			$submission = $submissionDao->getById($submissionId);
+			$publication = $submission ? $submission->getCurrentPublication() : null;
+			$doi = $publication ? $publication->getStoredPubId('doi') : null;
+			if (!$doi || $services[$contextId]->citedByIsFresh($doi)) continue;
+
+			$asked++;
+			try {
+				$services[$contextId]->citedBy($doi);
+			} catch (IntegracionesServiceException $e) {
+				$this->addExecutionLogEntry('Integraciones: Cited-by ' . $doi . ': ' . $e->getMessage(), SCHEDULED_TASK_MESSAGE_TYPE_WARNING);
+			}
+		}
+		return $asked;
 	}
 }
