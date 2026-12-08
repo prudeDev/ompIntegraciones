@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE scheduled_tasks SYSTEM "../../../lib/pkp/dtd/scheduledTasks.dtd">
+
+<!--
+  * plugins/generic/integraciones/scheduledTasks.xml
+  *
+  * Copyright (c) 2026 VLIM
+  * Author: David Prudencio
+  * Distributed under the GNU GPL v3. See <https://www.gnu.org/licenses/>.
+  *
+  * Follow pending Crossref deposits and Similarity Check reports.
+  -->
+<scheduled_tasks>
+	<task class="plugins.generic.integraciones.classes.tasks.IntegracionesStatusTask">
+		<descr>Follow pending Crossref deposits and Similarity Check reports.</descr>
+		<frequency minute="0"/>
+	</task>
+</scheduled_tasks>

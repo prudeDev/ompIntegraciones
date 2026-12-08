@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE version SYSTEM "../../../lib/pkp/dtd/pluginVersion.dtd">
+
+<!--
+  * plugins/generic/integraciones/version.xml
+  *
+  * Copyright (c) 2026 VLIM
+  * Author: David Prudencio
+  * Distributed under the GNU GPL v3. See <https://www.gnu.org/licenses/>.
+  *
+  * Plugin version information.
+  *
+  * <class> is mandatory: OMP only loads lazy-load plugins on HTTP requests
+  * when the registered product_class_name matches the plugin class.
+  -->
+<version>
+	<application>integraciones</application>
+	<type>plugins.generic</type>
+	<release>0.1.0.0</release>
+	<date>2026-12-07</date>
+	<lazy-load>0</lazy-load>
+	<class>IntegracionesPlugin</class>
+</version>

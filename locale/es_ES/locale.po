@@ -1,0 +1,108 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07T00:00:00+00:00\n"
+"PO-Revision-Date: 2026-12-07T00:00:00+00:00\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.integraciones.displayName"
+msgstr "Integraciones"
+
+msgid "plugins.generic.integraciones.description"
+msgstr "Conecta OMP con Crossref, ORCID y Similarity Check (iThenticate). Se opera por la API REST desde el backoffice."
+
+msgid "plugins.generic.integraciones.service.failed"
+msgstr "El servicio {$service} no respondió correctamente."
+
+msgid "plugins.generic.integraciones.config.empty"
+msgstr "Envía al menos un campo para actualizar."
+
+msgid "plugins.generic.integraciones.config.unknownField"
+msgstr "Campo no reconocido para este servicio."
+
+msgid "plugins.generic.integraciones.config.invalid"
+msgstr "Valor no válido."
+
+msgid "plugins.generic.integraciones.config.invalid.enum"
+msgstr "Valor no permitido."
+
+msgid "plugins.generic.integraciones.config.invalid.email"
+msgstr "Debe ser un correo electrónico válido."
+
+msgid "plugins.generic.integraciones.config.invalid.url"
+msgstr "Debe ser una URL válida que empiece con https://."
+
+msgid "plugins.generic.integraciones.config.invalid.doi"
+msgstr "Debe ser un DOI válido (10.xxxx/...)."
+
+msgid "plugins.generic.integraciones.config.invalid.text"
+msgstr "Valor no válido."
+
+msgid "plugins.generic.integraciones.config.invalid.secret"
+msgstr "Valor no válido."
+
+msgid "plugins.generic.integraciones.secrets.unavailable"
+msgstr "No se pudieron guardar las credenciales: falta api_key_secret en config.inc.php."
+
+msgid "plugins.generic.integraciones.service.notConfigured"
+msgstr "El servicio {$service} no está configurado en esta editorial."
+
+msgid "plugins.generic.integraciones.service.unreachable"
+msgstr "No se pudo conectar con el servicio {$service}."
+
+msgid "plugins.generic.integraciones.crossref.noBookDoi"
+msgstr "El libro no tiene DOI. Crossref necesita el DOI del libro para registrar sus capítulos."
+
+msgid "plugins.generic.integraciones.crossref.credentials"
+msgstr "Crossref rechazó el usuario o la contraseña."
+
+msgid "plugins.generic.integraciones.crossref.depositFailed"
+msgstr "Crossref no aceptó el depósito."
+
+msgid "plugins.generic.integraciones.crossref.citedbyFailed"
+msgstr "Crossref no devolvió las citas."
+
+msgid "plugins.generic.integraciones.orcid.noEmail"
+msgstr "El autor no tiene un correo electrónico válido."
+
+msgid "plugins.generic.integraciones.orcid.mailFailed"
+msgstr "No se pudo enviar el correo al autor."
+
+msgid "plugins.generic.integraciones.orcid.email.subject"
+msgstr "Confirme su ORCID para «{$bookTitle}»"
+
+msgid "plugins.generic.integraciones.orcid.email.body"
+msgstr "<p>Estimado(a) {$authorName}:</p><p>{$pressName} le invita a confirmar su identificador ORCID para la obra «{$bookTitle}». Así su ORCID aparecerá verificado en la publicación y en Crossref.</p><p><a href=\"{$authorizeUrl}\">Iniciar sesión en ORCID y autorizar</a></p><p>Si no tiene una cuenta ORCID, podrá crearla en el mismo paso.</p><p>{$pressName}</p>"
+
+msgid "plugins.generic.integraciones.orcid.page.title"
+msgstr "Autorización de ORCID"
+
+msgid "plugins.generic.integraciones.orcid.page.accepted"
+msgstr "Gracias. Su ORCID quedó confirmado y vinculado a la publicación."
+
+msgid "plugins.generic.integraciones.orcid.page.rejected"
+msgstr "No se concedió la autorización. Si fue un error, puede volver a usar el enlace del correo."
+
+msgid "plugins.generic.integraciones.orcid.page.error"
+msgstr "No se pudo completar la autorización. El enlace puede haber vencido; solicite uno nuevo a la editorial."
+
+msgid "plugins.generic.integraciones.similarity.failed"
+msgstr "Similarity Check no aceptó la solicitud."
+
+msgid "plugins.generic.integraciones.similarity.credentials"
+msgstr "iThenticate rechazó la llave de la API."
+
+msgid "plugins.generic.integraciones.similarity.noPdf"
+msgstr "No se encontró un PDF del libro para revisar."
+
+msgid "plugins.generic.integraciones.similarity.tooLarge"
+msgstr "El PDF supera los 100 MB que acepta iThenticate."
+
+msgid "plugins.generic.integraciones.task.name"
+msgstr "Integraciones: seguimiento de depósitos y reportes"
