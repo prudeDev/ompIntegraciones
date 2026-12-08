@@ -1,10 +1,191 @@
 # Integraciones (ompIntegraciones)
 
-Plugin genérico que conecta OMP con servicios externos: depósito de DOI en Crossref (con Crossmark y Cited-by), autorización de ORCID por OAuth y Similarity Check (iThenticate). Se opera por API desde el backoffice.
+Plugin genérico para **OMP 3.3** que conecta OMP con servicios externos:
 
-- **Plataforma:** OMP 3.3
-- **Carpeta en OMP:** `plugins/generic/integraciones`
-- **Documentación del plan:** `PLUGINS_OMP.md`
+- **Crossref:** depósito de DOI de libros y capítulos (esquema 5.x), Crossmark y Cited-by.
+- **ORCID:** autorización del autor por OAuth (ORCID autenticado).
+- **Similarity Check:** envío del PDF a iThenticate y consulta del reporte.
+
+No tiene pantallas dentro de OMP: se opera desde el backoffice de ECORFAN por la
+API REST, con el token de un **Gestor de la editorial**. Cada servicio es un
+módulo independiente: si uno falla, los demás siguen funcionando.
+
+> **Estado:** esqueleto. Disponibles el estado del plugin y la configuración de
+> cada servicio. Los módulos Crossref, ORCID y Similarity Check se agregan en
+> las siguientes versiones.
+
+## Identificación
+
+| Dato | Valor |
+|------|-------|
+| Nombre visible | Integraciones |
+| Nombre técnico | `integracionesplugin` |
+| Carpeta | `plugins/generic/integraciones` |
+| Categoría | Genérico (generic) |
+| Clase | `IntegracionesPlugin` |
+
+---
+
+## Instalación
+
+1. **Requisitos:** OMP **3.3.x**, PHP con `openssl`.
+2. **`api_key_secret`** en `config.inc.php`, sección `[security]`. Es
+   obligatorio: además de los tokens de API, se usa para cifrar las
+   credenciales de los servicios.
+   ```ini
+   [security]
+   api_key_secret = "una-cadena-larga-y-aleatoria"
+   ```
+   > ⚠️ Si cambias este valor, las credenciales guardadas dejan de poder leerse
+   > y hay que volver a capturarlas.
+3. **Copia** esta carpeta a `plugins/generic/integraciones` (el nombre de la
+   carpeta debe ser `integraciones`).
+4. **Registra la versión** desde la raíz de OMP:
+   ```bash
+   php lib/pkp/tools/installPluginVersion.php plugins/generic/integraciones/version.xml
+   ```
+5. **Habilítalo** en la editorial: *Ajustes → Sitio web → Plugins → Plugins
+   genéricos → "Integraciones"*.
+6. **Tablas:** se crean al instalar el plugin. Si no existen, se crean solas en
+   la primera llamada a `GET /submissions/integraciones`.
+
+Verificación:
+
+```bash
+curl -H "Authorization: Bearer <TOKEN>" \
+  "http://<host>/index.php/<editorial>/api/v1/submissions/integraciones"
+```
+
+| Síntoma | Causa probable |
+|---------|----------------|
+| `404 endpointNotFound` | Plugin no habilitado en esa editorial, o falta `<class>` en `version.xml` |
+| `403` | Falta `Authorization: Bearer`, o el usuario no es Gestor |
+| `secretsReady: false` | Falta `api_key_secret` en `config.inc.php` |
+| `500` al guardar credenciales | Falta `api_key_secret` |
+
+---
+
+## Endpoints
+
+Base: `/index.php/<editorial>/api/v1/submissions/integraciones`
+
+Las rutas cuelgan del recurso `submissions` porque en OMP 3.3 un plugin no puede
+crear un recurso nuevo de la API.
+
+### Estado del plugin
+
+`GET /submissions/integraciones`
+
+```json
+{
+  "plugin": "integraciones",
+  "version": "0.1.0.0",
+  "secretsReady": true,
+  "services": {
+    "crossref":   { "configured": false, "mode": "test" },
+    "orcid":      { "configured": false, "mode": "sandbox" },
+    "similarity": { "configured": false, "mode": null }
+  }
+}
+```
+
+### Configuración de un servicio
+
+`GET /submissions/integraciones/{servicio}/config`
+`PUT /submissions/integraciones/{servicio}/config`
+
+`{servicio}`: `crossref`, `orcid` o `similarity`.
+
+El `PUT` acepta cualquier subconjunto de campos; `null` o `""` borra un campo.
+Los campos secretos se guardan cifrados y **nunca se devuelven**: la respuesta
+solo indica si están capturados (`secretsSet`).
+
+| Servicio | Campo | Tipo | Obligatorio |
+|----------|-------|------|-------------|
+| `crossref` | `mode` | `test` \| `production` (por defecto `test`) | |
+| | `username` | texto | ✔ |
+| | `password` | secreto | ✔ |
+| | `depositorName` | texto | ✔ |
+| | `depositorEmail` | correo | ✔ |
+| | `crossmarkPolicyDoi` | DOI de la página de política de Crossmark | |
+| `orcid` | `mode` | `sandbox` \| `production` (por defecto `sandbox`) | |
+| | `clientId` | texto | ✔ |
+| | `clientSecret` | secreto | ✔ |
+| `similarity` | `apiUrl` | URL `https://` de la instancia de iThenticate | ✔ |
+| | `apiKey` | secreto | ✔ |
+
+Ejemplo:
+
+```bash
+curl -X PUT -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" \
+  -d '{"mode":"test","username":"usuario","password":"clave","depositorName":"ECORFAN","depositorEmail":"doi@ejemplo.org"}' \
+  "http://<host>/index.php/<editorial>/api/v1/submissions/integraciones/crossref/config"
+```
+
+```json
+{
+  "service": "crossref",
+  "configured": true,
+  "values": {
+    "mode": "test",
+    "username": "usuario",
+    "depositorName": "ECORFAN",
+    "depositorEmail": "doi@ejemplo.org",
+    "crossmarkPolicyDoi": null
+  },
+  "secretsSet": { "password": true }
+}
+```
+
+Errores de validación (`400`):
+
+```json
+{ "depositorEmail": ["Debe ser un correo electrónico válido."] }
+```
+
+---
+
+## Estructura
+
+```
+integraciones/
+├── IntegracionesPlugin.inc.php        registro y rutas
+├── index.php
+├── version.xml
+├── api/v1/
+│   └── IntegracionesConfigController.inc.php
+├── classes/
+│   ├── IntegracionesConfig.inc.php        ajustes por servicio
+│   ├── IntegracionesSchemaMigration.inc.php
+│   └── lib/                               librería común
+│       ├── IntegracionesApiResponse.inc.php
+│       ├── IntegracionesDoi.inc.php
+│       ├── IntegracionesHttpClient.inc.php
+│       └── IntegracionesSecrets.inc.php
+└── locale/ (es_ES, en_US)
+```
+
+### Tablas
+
+| Tabla | Guarda |
+|-------|--------|
+| `integraciones_envios` | Cada envío a un servicio: objeto, estado, identificador externo |
+| `integraciones_bitacora` | Petición y respuesta resumidas de cada llamada |
+| `integraciones_orcid_tokens` | ORCID autenticados y su token (cifrado) |
+
+### Librería común
+
+Las clases de `classes/lib` se copian a los demás plugins de ECORFAN, cada una
+con el prefijo de su plugin. Dos plugins nunca deben declarar la misma clase:
+PHP falla si se cargan juntos en la misma petición.
+
+---
+
+## Notas y límites
+
+- **Versión:** solo OMP 3.3.x.
+- **Ambientes:** Crossref arranca en `test` (`test.crossref.org`) y ORCID en
+  `sandbox`. Cámbialos a producción solo después de probar.
 
 ## Autor y licencia
 
