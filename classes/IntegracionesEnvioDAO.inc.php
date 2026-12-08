@@ -105,6 +105,29 @@ class IntegracionesEnvioDAO {
 	}
 
 	/**
+	 * Books of each press with an accepted Crossref deposit (distinct),
+	 * for the Cited-by refresh of the scheduled task.
+	 *
+	 * @return array [[contextId, submissionId], ...]
+	 */
+	public static function acceptedObjects($service, $assocType, $limit = 200) {
+		$rows = Capsule::table(self::TABLE)
+			->where('service', $service)
+			->where('status', self::STATUS_ACCEPTED)
+			->where('assoc_type', (int) $assocType)
+			->select('context_id', 'assoc_id')
+			->distinct()
+			->orderBy('assoc_id')
+			->limit((int) $limit)
+			->get();
+		$items = array();
+		foreach ($rows as $row) {
+			$items[] = array((int) $row->context_id, (int) $row->assoc_id);
+		}
+		return $items;
+	}
+
+	/**
 	 * Page through the envios of a press.
 	 *
 	 * @return array [items, itemsMax]

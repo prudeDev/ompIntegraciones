@@ -218,8 +218,8 @@ class IntegracionesCrossrefService {
 	public function citedBy($doi, $fresh = false) {
 		$doi = IntegracionesDoi::normalize($doi);
 		$cacheKey = 'citedby_' . md5(strtolower($doi));
-		$cached = json_decode((string) $this->plugin->getSetting($this->contextId, $cacheKey), true);
-		if (!$fresh && is_array($cached) && isset($cached['cachedAt']) && strtotime($cached['cachedAt']) > time() - self::CITEDBY_TTL * 3600) {
+		$cached = $this->citedByCache($doi);
+		if (!$fresh && self::isFresh($cached)) {
 			return $cached;
 		}
 
@@ -246,6 +246,22 @@ class IntegracionesCrossrefService {
 		$answer = array('doi' => $doi, 'items' => self::parseForwardLinks($body), 'cachedAt' => date('c'));
 		$this->plugin->updateSetting($this->contextId, $cacheKey, json_encode($answer, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'string');
 		return $answer;
+	}
+
+	/**
+	 * Whether the cached Cited-by list of a DOI is younger than CITEDBY_TTL.
+	 */
+	public function citedByIsFresh($doi) {
+		return self::isFresh($this->citedByCache(IntegracionesDoi::normalize($doi)));
+	}
+
+	protected function citedByCache($doi) {
+		return json_decode((string) $this->plugin->getSetting($this->contextId, 'citedby_' . md5(strtolower($doi))), true);
+	}
+
+	public static function isFresh($cached, $now = null) {
+		return is_array($cached) && isset($cached['cachedAt'])
+			&& strtotime($cached['cachedAt']) > ($now === null ? time() : $now) - self::CITEDBY_TTL * 3600;
 	}
 
 	/**
