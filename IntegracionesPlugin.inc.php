@@ -91,8 +91,8 @@ class IntegracionesPlugin extends GenericPlugin {
 	 * $args = array(&$endpoints, $apiHandler)
 	 *
 	 * Routes hang off the core submissions resource: OMP 3.3 cannot serve a
-	 * new API resource from a plugin. The static "/integraciones" segment
-	 * never collides with the core "/{submissionId:\d+}" placeholder.
+	 * new API resource from a plugin. The core route GET "/{submissionId}"
+	 * has no pattern, so the status lives at "/integraciones/status".
 	 *
 	 * NOTE: APIHandler keys role assignments by handler *method name*, shared
 	 * with the core routes. Every method name used here is distinct from
@@ -121,7 +121,7 @@ class IntegracionesPlugin extends GenericPlugin {
 
 		$this->import('api.v1.IntegracionesConfigController');
 		$config = new IntegracionesConfigController($this);
-		$this->route($endpoints, 'GET', $base, $config, 'integracionesStatus', $roles);
+		$this->route($endpoints, 'GET', $base . '/status', $config, 'integracionesStatus', $roles);
 		$this->route($endpoints, 'GET', $base . '/' . $service . '/config', $config, 'integracionesGetConfig', $roles);
 		$this->route($endpoints, 'PUT', $base . '/' . $service . '/config', $config, 'integracionesEditConfig', $roles);
 
