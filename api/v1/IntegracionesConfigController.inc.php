@@ -30,7 +30,7 @@ class IntegracionesConfigController {
 	}
 
 	/**
-	 * GET /submissions/integraciones
+	 * GET /submissions/integraciones/status
 	 *
 	 * Plugin version, whether the server can store credentials, and the
 	 * status of every service.
