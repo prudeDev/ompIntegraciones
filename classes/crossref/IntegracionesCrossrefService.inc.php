@@ -91,11 +91,7 @@ class IntegracionesCrossrefService {
 	 */
 	public function deposit($submission, $context) {
 		list($xml, $warnings, $data) = $this->buildXml($submission, $context);
-		if (!IntegracionesDoi::isValid($data['book']['doi'])) {
-			throw new IntegracionesServiceException('plugins.generic.integraciones.crossref.noBookDoi', 409);
-		}
-
-		$dois = array(IntegracionesDoi::normalize($data['book']['doi']));
+		$dois = array(self::requireDoi($data));
 		foreach ($data['chapters'] as $chapter) {
 			if (IntegracionesDoi::isValid($chapter['doi'])) $dois[] = IntegracionesDoi::normalize($chapter['doi']);
 		}
@@ -124,10 +120,10 @@ class IntegracionesCrossrefService {
 
 		$status = $response->getStatusCode();
 		$body = (string) $response->getBody();
-		IntegracionesLog::write($this->contextId, self::SERVICE, 'deposit', $status, $data['batchId'], strip_tags($body), $envioId);
+		IntegracionesLog::write($this->contextId, self::SERVICE, 'deposit', $status, $data['batchId'], self::responseText($body), $envioId);
 
 		if ($status !== 200 || stripos($body, 'FAILURE') !== false) {
-			$detail = trim(preg_replace('/\s+/', ' ', strip_tags($body)));
+			$detail = self::responseText($body);
 			IntegracionesEnvioDAO::update($envioId, array('status' => IntegracionesEnvioDAO::STATUS_ERROR, 'data' => array('error' => $detail)));
 			$key = in_array($status, array(401, 403)) ? 'plugins.generic.integraciones.crossref.credentials' : 'plugins.generic.integraciones.crossref.depositFailed';
 			throw new IntegracionesServiceException($key, 502, $detail);
@@ -174,6 +170,30 @@ class IntegracionesCrossrefService {
 			'data' => array('result' => $result),
 		));
 		return IntegracionesEnvioDAO::get($envio['id']);
+	}
+
+	/**
+	 * Readable text of a Crossref answer, for the log and the error detail.
+	 * When the credentials are wrong Crossref answers with its login page:
+	 * its scripts and styles are dropped, and the text is cut to 500
+	 * characters.
+	 */
+	public static function responseText($body) {
+		$text = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', ' ', (string) $body);
+		$text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(preg_replace('/<[^>]*>/', ' ', $text), ENT_QUOTES, 'UTF-8')));
+		return function_exists('mb_substr') ? mb_substr($text, 0, 500) : substr($text, 0, 500);
+	}
+
+	/**
+	 * DOI of the book in the data built by buildXml(), or a 409 when it has none.
+	 *
+	 * @throws IntegracionesServiceException
+	 */
+	public static function requireDoi($data) {
+		if (!IntegracionesDoi::isValid($data['book']['doi'])) {
+			throw new IntegracionesServiceException('plugins.generic.integraciones.crossref.noBookDoi', 409);
+		}
+		return IntegracionesDoi::normalize($data['book']['doi']);
 	}
 
 	/**
@@ -240,7 +260,7 @@ class IntegracionesCrossrefService {
 		$body = (string) $response->getBody();
 		IntegracionesLog::write($this->contextId, self::SERVICE, 'citedby', $response->getStatusCode(), $doi, $body);
 		if ($response->getStatusCode() !== 200) {
-			throw new IntegracionesServiceException('plugins.generic.integraciones.crossref.citedbyFailed', 502, strip_tags($body));
+			throw new IntegracionesServiceException('plugins.generic.integraciones.crossref.citedbyFailed', 502, self::responseText($body));
 		}
 
 		$answer = array('doi' => $doi, 'items' => self::parseForwardLinks($body), 'cachedAt' => date('c'));

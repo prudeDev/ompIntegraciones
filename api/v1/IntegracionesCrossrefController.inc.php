@@ -34,6 +34,11 @@ class IntegracionesCrossrefController extends IntegracionesBaseController {
 
 		$service = new IntegracionesCrossrefService($this->plugin, $context->getId());
 		list($xml, $warnings, $data) = $service->buildXml($submission, $context);
+		try {
+			IntegracionesCrossrefService::requireDoi($data);
+		} catch (IntegracionesServiceException $e) {
+			return $this->fromException($response, 'crossref', $e);
+		}
 
 		if ($slimRequest->getQueryParam('format') === 'json') {
 			return $response->withJson(array(
