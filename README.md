@@ -153,7 +153,7 @@ Todas las rutas cuelgan de `/api/v1/submissions/integraciones` y requieren rol d
 |---|---|---|
 | GET | `/envios?service=&status=&count=&offset=` | Lista de envíos a los servicios |
 | GET | `/envios/{envioId}` | Un envío con su bitácora |
-| GET | `/crossref/books/{submissionId}/xml` | XML de depósito (Crossref 5.5.0) sin enviarlo; `?format=json` agrega advertencias |
+| GET | `/crossref/books/{submissionId}/xml` | XML de depósito (Crossref 5.5.0) sin enviarlo; `?format=json` agrega advertencias. Sin DOI responde `409` (`noBookDoi`), igual que el depósito |
 | POST | `/crossref/books/{submissionId}/deposit` | Deposita el libro y sus capítulos (202) |
 | GET | `/crossref/books/{submissionId}/status` | Resultado del último depósito; `?log=1` agrega bitácora |
 | GET | `/crossref/citedby?doi=&fresh=1` | Obras que citan el DOI (caché 24 h) |
