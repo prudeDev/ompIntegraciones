@@ -82,6 +82,11 @@ abstract class IntegracionesBaseController {
 			);
 			return $response->withStatus(502)->withJson($payload);
 		}
-		return IntegracionesApiResponse::error($response, $e->httpStatus, $e->localeKey, array('service' => $service));
+		$payload = array(
+			'error' => $e->localeKey,
+			'errorMessage' => __($e->localeKey, array('service' => $service)),
+		);
+		if ($e->detail) $payload['detail'] = $e->detail;
+		return $response->withStatus($e->httpStatus)->withJson($payload);
 	}
 }

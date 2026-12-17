@@ -31,7 +31,7 @@ class IntegracionesCrossrefCollector {
 	public function collect($submission, $context, $depositor, $crossmarkPolicy = null) {
 		$publication = $submission->getCurrentPublication();
 		$locale = $publication->getData('locale') ?: $submission->getData('locale') ?: $context->getPrimaryLocale();
-		$url = $this->bookUrl($submission, $context);
+		$url = $this->bookPdfUrl($publication);
 
 		$isEdited = (int) $submission->getData('workType') === WORK_TYPE_EDITED_VOLUME;
 		$authors = (array) $publication->getData('authors');
@@ -80,7 +80,7 @@ class IntegracionesCrossrefCollector {
 				'publicationDate' => $chapter->getDatePublished() ?: null,
 				'pages' => $this->pages($chapter->getPages()),
 				'doi' => $chapter->getStoredPubId('doi'),
-				'url' => $url,
+				'url' => (string) $chapter->getData('remoteUrl'),
 			);
 		}
 
@@ -95,11 +95,15 @@ class IntegracionesCrossrefCollector {
 	}
 
 	/**
-	 * Public URL of the book page.
+	 * URL of the book PDF: the DOI opens the file, not the OMP page.
 	 */
-	public function bookUrl($submission, $context) {
-		$request = Application::get()->getRequest();
-		return $request->getDispatcher()->url($request, ROUTE_PAGE, $context->getPath(), 'catalog', 'book', $submission->getBestId());
+	public function bookPdfUrl($publication) {
+		foreach ((array) $publication->getData('publicationFormats') as $format) {
+			if (!$format->getPhysicalFormat() && $format->getRemoteURL()) {
+				return $format->getRemoteURL();
+			}
+		}
+		return '';
 	}
 
 	protected function contributor($author, $locale, $role) {

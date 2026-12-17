@@ -36,6 +36,7 @@ class IntegracionesCrossrefController extends IntegracionesBaseController {
 		list($xml, $warnings, $data) = $service->buildXml($submission, $context);
 		try {
 			IntegracionesCrossrefService::requireDoi($data);
+			IntegracionesCrossrefService::requirePdfUrls($data);
 		} catch (IntegracionesServiceException $e) {
 			return $this->fromException($response, 'crossref', $e);
 		}
