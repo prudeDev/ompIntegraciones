@@ -106,3 +106,6 @@ msgstr "El PDF supera los 100 MB que acepta iThenticate."
 
 msgid "plugins.generic.integraciones.task.name"
 msgstr "Integraciones: seguimiento de depósitos y reportes"
+
+msgid "plugins.generic.integraciones.crossref.noPdfUrl"
+msgstr "Falta la URL del PDF. El DOI debe abrir el PDF, así que captúrala antes de registrarlo en: "
